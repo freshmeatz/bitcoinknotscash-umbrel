@@ -39,8 +39,9 @@ ARG XBTC_SHA256
 COPY --from=cxx /usr/local/lib64/libstdc++.so.6.0.32 /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.32
 RUN set -eux; \
     ln -sf libstdc++.so.6.0.32 /usr/lib/x86_64-linux-gnu/libstdc++.so.6; \
-    ldconfig; \
-    strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 | grep -q GLIBCXX_3.4.32
+    ldconfig
+# (The newer libstdc++ is exercised by the `bitcoind -version` check in the next step, which
+#  is what failed with "GLIBCXX_3.4.32 not found" before this overlay.)
 
 # curl stays (blocknotify uses it). Pull the Cash binaries, VERIFY the checksum against the
 # upstream release's published SHA256SUMS, install over the base ones, and fail the build if
