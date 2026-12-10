@@ -8,11 +8,9 @@
 # Requirements on the GitLab project: Container Registry enabled (default on gitlab.com) and
 # available CI minutes / a runner. Uses kaniko (rootless) so no privileged docker-in-docker.
 #
-# NOTE: this job is MANUAL-ONLY (runs only from a web "Run pipeline"). GitLab.com shared
-# runners require account identity verification, so auto-runs on push just fail instantly
-# with no runner. The active builder is GHCR via .github/workflows/build-images.yml, which
-# docker-compose.yml pins. If you ever verify the account and want GitLab to build, trigger
-# this manually from CI/CD > Pipelines > Run pipeline.
+# The GitLab account is identity-verified, so shared runners are available: this job builds
+# automatically on a version tag, on a web "Run pipeline", and when the Dockerfile or this
+# file changes. (GHCR via .github/workflows/build-images.yml remains a fallback builder.)
 
 stages:
   - build
@@ -27,9 +25,11 @@ build-xbtc-node:
     XBTC_RELEASE: "v0.2.3-xbtc"
     IMAGE_TAG: "v0.2.3-xbtc"
   rules:
-    # Manual-only: run just from the web UI ("Run pipeline"). No push/tag/changes triggers,
-    # so ordinary pushes create NO pipeline (no spurious red X while runners are unverified).
-    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG'                                   # build on a pushed version tag
+    - if: '$CI_PIPELINE_SOURCE == "web"'                    # or a manual "Run pipeline"
+    - changes:                                              # or when the build inputs change
+        - xbtc-node/Dockerfile
+        - .gitlab-ci.yml
   before_script:
     # kaniko authenticates to the GitLab registry with the CI job token.
     - mkdir -p /kaniko/.docker
