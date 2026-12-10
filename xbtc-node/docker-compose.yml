@@ -18,9 +18,11 @@ services:
     container_name: xbtc-node_app_proxy_1
 
   app:
-    # Built by .gitlab-ci.yml from ./xbtc-node/Dockerfile and pushed to the GitLab
-    # Container Registry. (.github/workflows/build-images.yml is kept as a GHCR fallback.)
-    image: registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc
+    # Currently published via .github/workflows/build-images.yml to GHCR (used because the
+    # GitLab free shared runners need account verification). .gitlab-ci.yml builds the same
+    # image to the GitLab registry once a runner is available; swap the pin to
+    # registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc then.
+    image: ghcr.io/freshmeatz/umbrel-xbtc-cash:v0.2.3-xbtc
     user: "1000:1000"
     restart: on-failure
     stop_grace_period: 15m30s

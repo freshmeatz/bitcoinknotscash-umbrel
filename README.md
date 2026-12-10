@@ -69,10 +69,13 @@ shared runners require a verified account). `.github/workflows/build-images.yml`
    the address in the miner's username — `mining.pool_address` is only a fallback and does **not**
    override it.
 
-The node image (`registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc`)
-is built by CI and published public, so both apps install without a manual build. Make the GitLab
-package public (Settings → Packages & registries → Container Registry) so umbrelOS can pull it
-without auth.
+The node image is currently published to GHCR
+(`ghcr.io/freshmeatz/umbrel-xbtc-cash:v0.2.3-xbtc`, built by the GitHub Action) because
+gitlab.com's free shared runners need a verified account. Once a GitLab runner is available,
+`.gitlab-ci.yml` builds the same image to
+`registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc`; make that
+package public (Settings → Packages & registries) and switch the `image:` pin to it. Either
+image is public, so both apps install without a manual build.
 
 ## Theming (DATUM dashboard)
 
