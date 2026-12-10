@@ -12,14 +12,12 @@
 # release binaries are now published at https://xbtcash.org/downloads/ .)
 #
 # NOTE ON THE BASE: the base provides the umbrel entrypoint/frontend scaffolding; its
-# bitcoind is fully replaced here. The original upstream base image
-# (ghcr.io/bitcoinknotscash/umbrel-xbtc) died with the GitHub org (now 403), so we rebase
-# on our OWN last-good published image, which carries that scaffolding plus the v0.2.2 Cash
-# binary — then overlay the newer binary on top. After the first GitLab build publishes a
-# v0.2.3 image, future versions can rebase on THAT (registry.gitlab.com/...) to drop the
-# remaining GHCR/GitHub dependency entirely.
+# bitcoind is fully replaced here. We rebase on our OWN GitLab-registry image (which already
+# carries that scaffolding), so nothing in the build chain touches GitHub/GHCR anymore. The
+# binary overlay below is re-applied on each build, so building FROM the same-tag image is
+# idempotent (it re-installs the verified binary over itself).
 
-ARG BASE=ghcr.io/freshmeatz/umbrel-xbtc-cash:v0.2.2-xbtc
+ARG BASE=registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc
 ARG XBTC_RELEASE=v0.2.3-xbtc
 # sha256 of xbtc-${XBTC_RELEASE}-linux64.tar.gz from the release's published SHA256SUMS
 # (https://xbtcash.org/downloads/). MUST be updated together with XBTC_RELEASE.
@@ -43,16 +41,17 @@ RUN set -eux; \
 # (The newer libstdc++ is exercised by the `bitcoind -version` check in the next step, which
 #  is what failed with "GLIBCXX_3.4.32 not found" before this overlay.)
 
-# curl stays (blocknotify uses it). Pull the Cash binaries, VERIFY the checksum against the
-# upstream release's published SHA256SUMS, install over the base ones, and fail the build if
-# the result is not actually the "Knots Cash" daemon.
+# curl stays (blocknotify uses it). Pull the Cash binaries from the upstream host, VERIFY the
+# checksum against the upstream release's published SHA256SUMS, install over the base ones, and
+# fail the build if the result is not actually the "Knots Cash" daemon.
 #
-# The upstream binary host (https://xbtcash.org/downloads/) is behind Cloudflare, which 403s
-# datacenter/CI IPs, so CI can't fetch it directly. We mirror the EXACT verified bytes as a
-# GitHub release asset on this repo (reachable from GitHub and GitLab runners); the checksum
-# below is the upstream SHA256SUMS value, re-checked here, so the mirror is not trusted blindly.
+# Source: upstream's official binary host https://xbtcash.org/downloads/ (linked from the
+# GitLab release at gitlab.com/bitcoinknotscash-group/BitcoinKnotsCash-project). It is behind
+# Cloudflare; GitLab's shared runners reach it (GitHub Actions datacenter IPs were 403'd, which
+# is why GitHub is no longer used). The checksum below is the upstream SHA256SUMS value, so the
+# download is never trusted blindly regardless of host.
 RUN set -eux; \
-    url="https://github.com/freshmeatz/bitcoinknotscash-umbrel/releases/download/bin-${XBTC_RELEASE}/xbtc-${XBTC_RELEASE}-linux64.tar.gz"; \
+    url="https://xbtcash.org/downloads/xbtc-${XBTC_RELEASE}-linux64.tar.gz"; \
     curl -fsSL -o /tmp/xbtc.tar.gz "$url"; \
     echo "${XBTC_SHA256}  /tmp/xbtc.tar.gz" | sha256sum -c -; \
     mkdir -p /tmp/xbtc-extract; \
