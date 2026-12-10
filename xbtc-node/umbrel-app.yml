@@ -4,7 +4,7 @@ name: Bitcoin Knots Cash Node
 tagline: A full Bitcoin Knots Cash (xBTC) node — BLAKE2b, fair launch, 21M
 icon: https://gitlab.com/maax6049/bitcoinknotscash-umbrel/-/raw/master/xbtc-node/icon.png
 category: Bitcoin
-version: "v0.2.3-xbtc"
+version: "v0.2.3-xbtc.1"
 port: 2113
 description: >-
   Run a full Bitcoin Knots Cash (xBTC) node on your umbrelOS device.
@@ -30,11 +30,11 @@ support: https://gitlab.com/bitcoinknotscash-group/BitcoinKnotsCash-project/-/is
 gallery:
   - https://gitlab.com/maax6049/bitcoinknotscash-umbrel/-/raw/master/xbtc-node/icon.png
 releaseNotes: >-
-  Mandatory consensus upgrade to Bitcoin Knots Cash v0.2.3-xbtc: fixes a 256-bit overflow in
-  the ASERT difficulty target scaling that could split consensus during a deep low-hashrate
-  stall. Validates all existing blocks identically — no reindex, no resync. Also moves the
-  source and binaries off the (now removed) GitHub project to GitLab + xbtcash.org; the build
-  verifies the binary's SHA256 against the published checksum before installing it.
+  Packaging update (same Bitcoin Knots Cash v0.2.3-xbtc node, no chain/consensus change, no
+  resync): the node image is now served from the GitLab Container Registry and built entirely
+  off GitHub (GitLab CI, upstream binary from xbtcash.org, checksum-verified). Updating just
+  repulls the identical binary from GitLab. The v0.2.3 release itself was the mandatory ASERT
+  256-bit overflow consensus fix (validates existing blocks identically — no reindex).
 dependencies: []
 implements: bitcoin
 path: ""
