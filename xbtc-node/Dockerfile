@@ -26,9 +26,21 @@ ARG XBTC_RELEASE=v0.2.3-xbtc
 #   v0.2.3-xbtc: 4e4665bad5608628e458fdd6c22970221e25d18e1ff19162b33566cb52d3f9f3
 ARG XBTC_SHA256=4e4665bad5608628e458fdd6c22970221e25d18e1ff19162b33566cb52d3f9f3
 
+# v0.2.3's bitcoind is built with GCC 13 and needs GLIBCXX_3.4.32, newer than the libstdc++
+# the node:20-bookworm base ships (it was fine for v0.2.2). gcc:13-bookworm provides that
+# runtime, built for the SAME (bookworm) glibc, so it drops in without a glibc upgrade.
+FROM gcc:13-bookworm AS cxx
+
 FROM ${BASE}
 ARG XBTC_RELEASE
 ARG XBTC_SHA256
+
+# Overlay the newer libstdc++ from the gcc:13 stage over the base's older one, then relink.
+COPY --from=cxx /usr/local/lib64/libstdc++.so.6.0.32 /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.32
+RUN set -eux; \
+    ln -sf libstdc++.so.6.0.32 /usr/lib/x86_64-linux-gnu/libstdc++.so.6; \
+    ldconfig; \
+    strings /usr/lib/x86_64-linux-gnu/libstdc++.so.6 | grep -q GLIBCXX_3.4.32
 
 # curl stays (blocknotify uses it). Pull the Cash binaries, VERIFY the checksum against the
 # upstream release's published SHA256SUMS, install over the base ones, and fail the build if
