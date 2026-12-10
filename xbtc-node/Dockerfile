@@ -30,11 +30,16 @@ FROM ${BASE}
 ARG XBTC_RELEASE
 ARG XBTC_SHA256
 
-# curl stays (blocknotify uses it). Pull the Cash binaries from xbtcash.org, VERIFY the
-# checksum against the release's published SHA256SUMS, install over the base ones, and fail
-# the build if the result is not actually the "Knots Cash" daemon.
+# curl stays (blocknotify uses it). Pull the Cash binaries, VERIFY the checksum against the
+# upstream release's published SHA256SUMS, install over the base ones, and fail the build if
+# the result is not actually the "Knots Cash" daemon.
+#
+# The upstream binary host (https://xbtcash.org/downloads/) is behind Cloudflare, which 403s
+# datacenter/CI IPs, so CI can't fetch it directly. We mirror the EXACT verified bytes as a
+# GitHub release asset on this repo (reachable from GitHub and GitLab runners); the checksum
+# below is the upstream SHA256SUMS value, re-checked here, so the mirror is not trusted blindly.
 RUN set -eux; \
-    url="https://xbtcash.org/downloads/xbtc-${XBTC_RELEASE}-linux64.tar.gz"; \
+    url="https://github.com/freshmeatz/bitcoinknotscash-umbrel/releases/download/bin-${XBTC_RELEASE}/xbtc-${XBTC_RELEASE}-linux64.tar.gz"; \
     curl -fsSL -o /tmp/xbtc.tar.gz "$url"; \
     echo "${XBTC_SHA256}  /tmp/xbtc.tar.gz" | sha256sum -c -; \
     mkdir -p /tmp/xbtc-extract; \
