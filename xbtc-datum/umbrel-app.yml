@@ -2,7 +2,7 @@ manifestVersion: 1
 id: xbtc-datum
 name: DATUM for xBTC
 tagline: Decentralized Bitcoin Knots Cash mining with your own templates
-icon: https://raw.githubusercontent.com/freshmeatz/bitcoinknotscash-umbrel/master/xbtc-datum/theme/assets/app-icon.png
+icon: https://gitlab.com/maax6049/bitcoinknotscash-umbrel/-/raw/master/xbtc-datum/theme/assets/app-icon.png
 category: Bitcoin
 version: "v1.15-blake2b.2"
 port: 21019
@@ -21,13 +21,13 @@ description: >-
   miners at this device's IP on the stratum port, with your XBTC address as the username.
   Set your payout address in the app's Config tab after install.
 developer: OCEAN / Bitcoin Knots Cash
-website: https://github.com/BitcoinKnotsCash/BitcoinKnotsCash
+website: https://gitlab.com/bitcoinknotscash-group/BitcoinKnotsCash-project
 submitter: freshmeatz
-submission: https://github.com/freshmeatz/bitcoinknotscash-umbrel
+submission: https://gitlab.com/maax6049/bitcoinknotscash-umbrel
 repo: https://github.com/OCEAN-xyz/datum_gateway
-support: https://github.com/freshmeatz/bitcoinknotscash-umbrel/issues
+support: https://gitlab.com/maax6049/bitcoinknotscash-umbrel/-/issues
 gallery:
-  - https://raw.githubusercontent.com/freshmeatz/bitcoinknotscash-umbrel/master/xbtc-datum/theme/assets/crypto-eire-icon.png
+  - https://gitlab.com/maax6049/bitcoinknotscash-umbrel/-/raw/master/xbtc-datum/theme/assets/crypto-eire-icon.png
 releaseNotes: >-
   Crypto-Éire branding: themed DATUM dashboard (sidecar injects the site's colours, logo
   and wordmark) and the Crypto-Éire app icon.

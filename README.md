@@ -2,10 +2,15 @@
 
 A community app store for **Bitcoin Knots Cash (xBTC)** — a BLAKE2b proof-of-work fork of
 Bitcoin Knots v29.4 (fair launch, 21,000,000 supply, ASERT per-block difficulty, DATUM/TIDES
-mining). Source: https://github.com/BitcoinKnotsCash/BitcoinKnotsCash
+mining). Source: https://gitlab.com/bitcoinknotscash-group/BitcoinKnotsCash-project
 
 Add this store in umbrelOS: **Settings → App Store → Community App Stores →**
-`https://github.com/freshmeatz/bitcoinknotscash-umbrel`
+`https://gitlab.com/maax6049/bitcoinknotscash-umbrel`
+
+> **Note (Dec 2026):** the xBTC project's GitHub (`github.com/BitcoinKnotsCash/BitcoinKnotsCash`)
+> was removed in the wave of crypto-account takedowns. The upstream now lives on
+> **GitLab** (link above) with release binaries hosted at **https://xbtcash.org/downloads/**,
+> and this store has moved to GitLab to match.
 
 ## Apps
 
@@ -20,8 +25,11 @@ The earlier community image (`ghcr.io/bitcoinknotscash/umbrel-xbtc`) shipped a *
 Knots** binary built with **Bitcoin mainnet chainparams**. Installed, it loads the BTC genesis
 (`000000000019d668…`) and tries to sync ~1,000,000 blocks / ~810 GB — it can never sync xBTC
 (genesis `00000ff9…`, ~17k blocks). `xbtc-node/Dockerfile` fixes this by overlaying the **real
-Bitcoin Knots Cash binaries** from the official `v0.2.2-xbtc` release onto the umbrel scaffolding
-(verifying the download against the release's published `SHA256SUMS`).
+Bitcoin Knots Cash binaries** from the official `v0.2.3-xbtc` release (downloaded from
+`https://xbtcash.org/downloads/` and verified against the release's published `SHA256SUMS`)
+onto the umbrel scaffolding. Because the original upstream base image
+(`ghcr.io/bitcoinknotscash/umbrel-xbtc`) died with the GitHub org, the Dockerfile now rebases on
+this store's own last-good published image and overlays the newer binary on top.
 
 ## The two gotchas this store bakes in
 
@@ -36,9 +44,13 @@ everything is forced on the command line via `BITCOIND_EXTRA_ARGS`:
 
 ## Build
 
-The node image is built by `.github/workflows/build-images.yml` (manual or on Dockerfile change)
-and pushed to `ghcr.io/<owner>/umbrel-xbtc-cash`. Run it once before installing, or pin the
-`image:` in `xbtc-node/docker-compose.yml` to a tag you've built.
+The node image is built by **`.gitlab-ci.yml`** (kaniko; on a pushed version tag, a manual
+"Run pipeline", or a change to `xbtc-node/Dockerfile`) and pushed to this project's **GitLab
+Container Registry** (`registry.gitlab.com/<namespace>/<repo>/umbrel-xbtc-cash`). It needs the
+project's Container Registry enabled and available CI minutes / a runner (gitlab.com's free
+shared runners require a verified account). `.github/workflows/build-images.yml` is kept as a
+**GHCR fallback** in case the GitLab build is unavailable. Either way, pin the matching
+`image:` in `xbtc-node/docker-compose.yml`.
 
 ## Install
 
@@ -57,8 +69,10 @@ and pushed to `ghcr.io/<owner>/umbrel-xbtc-cash`. Run it once before installing,
    the address in the miner's username — `mining.pool_address` is only a fallback and does **not**
    override it.
 
-The node image (`ghcr.io/freshmeatz/umbrel-xbtc-cash:v0.2.2-xbtc`) is built by CI and published
-public, so both apps install without a manual build.
+The node image (`registry.gitlab.com/maax6049/bitcoinknotscash-umbrel/umbrel-xbtc-cash:v0.2.3-xbtc`)
+is built by CI and published public, so both apps install without a manual build. Make the GitLab
+package public (Settings → Packages & registries → Container Registry) so umbrelOS can pull it
+without auth.
 
 ## Theming (DATUM dashboard)
 
@@ -102,7 +116,8 @@ appears here only descriptively, to say which software is run. The container ima
 ### Bitcoin Knots Cash (xBTC node) — MIT License
 
 The `xbtc-node` app runs **Bitcoin Knots Cash** binaries.
-Source: https://github.com/BitcoinKnotsCash/BitcoinKnotsCash
+Source: https://gitlab.com/bitcoinknotscash-group/BitcoinKnotsCash-project
+(binaries: https://xbtcash.org/downloads/ ; formerly github.com/BitcoinKnotsCash/BitcoinKnotsCash, removed Dec 2026)
 
 > Copyright (c) 2009-2025 The Bitcoin Core developers
 > Copyright (c) 2009-2025 Bitcoin Developers

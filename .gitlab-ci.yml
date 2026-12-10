@@ -1,0 +1,43 @@
+# Builds the Bitcoin Knots Cash (xBTC) node image and pushes it to THIS project's
+# GitLab Container Registry (registry.gitlab.com/<namespace>/<repo>/umbrel-xbtc-cash).
+#
+# Replaces the old GitHub Actions build (.github/workflows/build-images.yml), which pushed
+# to GHCR, after the upstream GitHub org was taken down. The Cash binary is pulled from
+# https://xbtcash.org/downloads/ inside xbtc-node/Dockerfile and checksum-verified there.
+#
+# Requirements on the GitLab project: Container Registry enabled (default on gitlab.com) and
+# available CI minutes / a runner. Uses kaniko (rootless) so no privileged docker-in-docker.
+
+stages:
+  - build
+
+build-xbtc-node:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  variables:
+    # Bump these together with xbtc-node/Dockerfile's XBTC_RELEASE/XBTC_SHA256.
+    XBTC_RELEASE: "v0.2.3-xbtc"
+    IMAGE_TAG: "v0.2.3-xbtc"
+  rules:
+    - if: '$CI_COMMIT_TAG'                                   # build on a pushed version tag
+    - if: '$CI_PIPELINE_SOURCE == "web"'                    # or a manual "Run pipeline"
+    - changes:
+        - xbtc-node/Dockerfile
+        - .gitlab-ci.yml
+  before_script:
+    # kaniko authenticates to the GitLab registry with the CI job token.
+    - mkdir -p /kaniko/.docker
+    - |
+      cat > /kaniko/.docker/config.json <<EOF
+      {"auths":{"${CI_REGISTRY}":{"username":"${CI_REGISTRY_USER}","password":"${CI_REGISTRY_PASSWORD}"}}}
+      EOF
+  script:
+    - >-
+      /kaniko/executor
+      --context "${CI_PROJECT_DIR}/xbtc-node"
+      --dockerfile "${CI_PROJECT_DIR}/xbtc-node/Dockerfile"
+      --build-arg "XBTC_RELEASE=${XBTC_RELEASE}"
+      --destination "${CI_REGISTRY_IMAGE}/umbrel-xbtc-cash:${IMAGE_TAG}"
+      --destination "${CI_REGISTRY_IMAGE}/umbrel-xbtc-cash:latest"
